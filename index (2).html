@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>С Днём матери</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      line-height: 1.5;
+      background: linear-gradient(to bottom, #fff1f2, #fdf2f8, #ffe4e6);
+      color: #4c0519;
+      overflow-x: hidden;
+    }
+    .font-serif { font-family: Georgia, 'Times New Roman', serif; }
+    
+    /* --- ШАПКА САЙТА --- */
+    .hero { position: relative; min-height: 92vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 2rem; overflow: hidden; }
+    .hero-badge { display: inline-flex; align-items: center; gap: 0.5rem; color: #e11d48; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; font-size: 0.875rem; margin-bottom: 2rem; animation: fadeIn 0.9s ease-out both; }
+    .hero h1 { font-family: Georgia, serif; font-size: clamp(2.5rem, 8vw, 4.5rem); line-height: 1.1; color: #4c0519; max-width: 48rem; }
+    .word-container { position: relative; display: inline-block; }
+    .animated-word { position: absolute; left: 0; top: 0; width: 100%; display: inline-block; background: linear-gradient(to right, #e11d48, #ec4899, #f43f5e); -webkit-background-clip: text; -webkit-text-fill-color: transparent; transition: all 0.7s ease; }
+    .invisible-word { visibility: hidden; }
+    .hero p { margin-top: 2rem; font-size: 1.25rem; color: rgba(76, 5, 25, 0.7); max-width: 36rem; animation: fadeIn 0.9s ease-out both; }
+    .hero-btn { margin-top: 2.5rem; display: inline-flex; align-items: center; gap: 0.5rem; background-color: #e11d48; color: white; padding: 1rem 2rem; border-radius: 9999px; font-weight: 500; text-decoration: none; box-shadow: 0 10px 15px -3px rgba(225, 29, 72, 0.3); transition: all 0.3s; z-index: 20; position: relative; }
+    .hero-btn:hover { background-color: #be123c; transform: translateY(-2px); box-shadow: 0 20px 25px -5px rgba(225, 29, 72, 0.3); }
+    .blob-1 { position: absolute; top: -8rem; left: -8rem; width: 24rem; height: 24rem; background: rgba(253, 164, 175, 0.4); border-radius: 50%; filter: blur(60px); pointer-events: none; }
+    .blob-2 { position: absolute; bottom: -10rem; right: -6rem; width: 28rem; height: 28rem; background: rgba(249, 168, 212, 0.4); border-radius: 50%; filter: blur(60px); pointer-events: none; }
+
+    /* --- ТЕПЛЫЕ СЛОВА --- */
+    .warm-words { position: relative; max-width: 48rem; margin: 0 auto; padding: 5rem 1.5rem; z-index: 20; }
+    .warm-box { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(8px); border-radius: 2.5rem; padding: 3rem 2rem; box-shadow: 0 10px 15px -3px rgba(251, 113, 133, 0.2); border: 1px solid #ffe4e6; text-align: center; }
+    @media(min-width: 640px) { .warm-box { padding: 3rem 3.5rem; } }
+    .warm-box h2 { font-family: Georgia, serif; font-size: 2rem; color: #4c0519; margin-top: 1.5rem; }
+    @media(min-width: 640px) { .warm-box h2 { font-size: 2.5rem; } }
+    .warm-box p { margin-top: 1.5rem; font-size: 1.125rem; color: rgba(76, 5, 25, 0.75); }
+    .signature { margin-top: 2rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-size: 0.875rem; color: #f43f5e; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    /* --- ГАЛЕРЕЯ И 3D FLIP КАРТОЧКИ --- */
+    .gallery { position: relative; max-width: 72rem; margin: 0 auto; padding: 0 1.5rem 7rem; z-index: 20; scroll-margin-top: 2rem; }
+    .gallery h2 { font-family: Georgia, serif; font-size: 2rem; text-align: center; color: #4c0519; }
+    @media(min-width: 640px) { .gallery h2 { font-size: 2.5rem; } }
+    .gallery > p { margin-top: 1rem; text-align: center; color: rgba(76, 5, 25, 0.6); max-width: 32rem; margin-left: auto; margin-right: auto; }
+    
+    .grid { margin-top: 3rem; display: grid; gap: 2rem; grid-template-columns: 1fr; perspective: 1000px; }
+    @media(min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    @media(min-width: 1024px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+
+    /* Контейнер для анимации появления */
+    .card-wrapper { opacity: 0; transform: translateY(40px); transition: opacity 0.6s ease-out, transform 0.6s ease-out; }
+    .card-wrapper.visible { opacity: 1; transform: translateY(0); }
+
+    /* Сама карточка с эффектом переворота */
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 400px; 
+      text-align: center;
+      transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+
+    /* Переворот при наведении (desktop) или тапе (mobile через JS) */
+    .flip-card:hover .flip-card-inner,
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    /* Лицевая и обратная стороны */
+    .flip-card-front, .flip-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden; 
+      border-radius: 1.5rem;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+
+    /* Лицевая сторона: Фото */
+    .flip-card-front {
+      background-color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem;
+      border: 1px solid #ffe4e6;
+    }
+    .front-img-container {
+      flex-grow: 1;
+      width: 100%;
+      border-radius: 1rem;
+      overflow: hidden;
+      background: linear-gradient(to bottom right, #ffe4e6, #fce7f3);
+      position: relative;
+    }
+    .front-img-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .placeholder-front {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fda4af;
+    }
+    .front-name {
+      font-family: Georgia, serif;
+      font-size: 1.25rem;
+      color: #4c0519;
+      margin-top: 1rem;
+      font-weight: bold;
+    }
+    .hint-icon {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(255,255,255,0.8);
+      padding: 4px;
+      border-radius: 50%;
+      color: #fb7185;
+      font-size: 12px;
+      pointer-events: none;
+    }
+
+    /* Обратная сторона: Текст */
+    .flip-card-back {
+      background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 100%);
+      color: #4c0519;
+      transform: rotateY(180deg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      border: 1px solid #fbcfe8;
+    }
+    .back-quote {
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-size: 1.1rem;
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+    .back-heart {
+      color: #e11d48;
+      font-size: 2rem;
+    }
+
+    /* --- ФУТЕР --- */
+    footer { position: relative; border-top: 1px solid rgba(254, 205, 211, 0.6); padding: 2rem; text-align: center; font-size: 0.875rem; color: rgba(76, 5, 25, 0.5); z-index: 20; }
+
+    /* --- КНОПКА НАВЕРХ --- */
+    .scroll-top { position: fixed; bottom: 2rem; right: 2rem; z-index: 50; padding: 1rem; border-radius: 9999px; background-color: #e11d48; color: white; border: none; cursor: pointer; box-shadow: 0 10px 15px -3px rgba(225, 29, 72, 0.4); transition: all 0.3s; opacity: 0; transform: translateY(20px); pointer-events: none; }
+    .scroll-top.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .scroll-top:hover { background-color: #be123c; transform: scale(1.1); }
+
+    /* --- ЛЕПЕСТКИ --- */
+    .petals-container { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 10; }
+    .rose-petal { position: absolute; left: 0; top: 0; border-radius: 90% 10% 85% 15% / 65% 30% 70% 35%; box-shadow: inset -3px -4px 6px rgba(159, 18, 57, 0.4), inset 2px 3px 5px rgba(255, 255, 255, 0.55); will-change: transform; pointer-events: none; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    
+    /* --- ДЕРЕВЬЯ --- */
+    .sakura-tree { position: absolute; bottom: 0; pointer-events: none; display: none; animation: sway 7s ease-in-out infinite; transform-origin: 50% 100%; filter: drop-shadow(0 12px 24px rgba(190, 24, 93, 0.18)); }
+    @media(min-width: 1024px) { .sakura-tree { display: block; } }
+    .sakura-left { left: 0; }
+    .sakura-right { right: 0; transform: scaleX(-1); }
+    @keyframes sway { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.4deg); } }
+    .sakura-right { animation-name: sway-reverse; }
+    @keyframes sway-reverse { 0%, 100% { transform: scaleX(-1) rotate(-1.2deg); } 50% { transform: scaleX(-1) rotate(1.4deg); } }
+  </style>
+</head>
+<body>
+
+  <div class="petals-container" id="petals"></div>
+
+  <button class="scroll-top" id="scrollTopBtn" onclick="window.scrollTo({top:0, behavior:'smooth'})">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+  </button>
+
+  <header class="hero">
+    <div class="blob-1"></div>
+    <div class="blob-2"></div>
+
+    <svg class="sakura-tree sakura-left" width="420" height="560" viewBox="0 0 420 560" fill="none">
+      <g stroke="#7c2d3a" stroke-linecap="round" fill="none">
+        <path d="M330 560 C 322 470, 316 400, 300 330 C 288 275, 268 220, 240 170" stroke-width="22"/>
+        <path d="M300 330 C 262 310, 210 300, 150 305" stroke-width="12"/>
+        <path d="M252 216 C 214 200, 168 196, 118 208" stroke-width="9"/>
+        <path d="M282 268 C 320 246, 362 236, 404 240" stroke-width="9"/>
+        <path d="M240 170 C 224 140, 200 112, 168 92" stroke-width="8"/>
+        <path d="M150 305 C 128 282, 112 254, 106 224" stroke-width="6"/>
+        <path d="M320 356 C 346 340, 368 318, 382 292" stroke-width="6"/>
+      </g>
+      <g transform="translate(232 148)"><ellipse rx="14" ry="11" transform="rotate(0) translate(0 -11)" fill="#f9a8d4" opacity="0.95"/><ellipse rx="14" ry="11" transform="rotate(72) translate(0 -11)" fill="#f9a8d4" opacity="0.95"/><ellipse rx="14" ry="11" transform="rotate(144) translate(0 -11)" fill="#f9a8d4" opacity="0.95"/><ellipse rx="14" ry="11" transform="rotate(216) translate(0 -11)" fill="#f9a8d4" opacity="0.95"/><ellipse rx="14" ry="11" transform="rotate(288) translate(0 -11)" fill="#f9a8d4" opacity="0.95"/><circle r="5" fill="#f472b6"/></g>
+      <g transform="translate(150 88)"><ellipse rx="11" ry="8" transform="rotate(0) translate(0 -8)" fill="#fbcfe8" opacity="0.95"/><ellipse rx="11" ry="8" transform="rotate(72) translate(0 -8)" fill="#fbcfe8" opacity="0.95"/><ellipse rx="11" ry="8" transform="rotate(144) translate(0 -8)" fill="#fbcfe8" opacity="0.95"/><ellipse rx="11" ry="8" transform="rotate(216) translate(0 -8)" fill="#fbcfe8" opacity="0.95"/><ellipse rx="11" ry="8" transform="rotate(288) translate(0 -8)" fill="#fbcfe8" opacity="0.95"/><circle r="4" fill="#f472b6"/></g>
+      <g transform="translate(118 208)"><ellipse rx="10" ry="7" transform="rotate(0) translate(0 -7)" fill="#fda4af" opacity="0.95"/><ellipse rx="10" ry="7" transform="rotate(72) translate(0 -7)" fill="#fda4af" opacity="0.95"/><ellipse rx="10" ry="7" transform="rotate(144) translate(0 -7)" fill="#fda4af" opacity="0.95"/><ellipse rx="10" ry="7" transform="rotate(216) translate(0 -7)" fill="#fda4af" opacity="0.95"/><ellipse rx="10" ry="7" transform="rotate(288) translate(0 -7)" fill="#fda4af" opacity="0.95"/><circle r="3" fill="#f472b6"/></g>
+    </svg>
+    <svg class="sakura-tree sakura-right" width="420" height="560" viewBox="0 0 420 560" fill="none">
+      <g stroke="#7c2d3a" stroke-linecap="round" fill="none">
+        <path d="M330 560 C 322 470, 316 400, 300 330 C 288 275, 268 220, 240 170" stroke-width="22"/>
+        <path d="M300 330 C 262 310, 210 300, 150 305" stroke-width="12"/>
+        <path d="M252 216 C 214 200, 168 196, 118 208" stroke-width="9"/>
+        <path d="M282 268 C 320 246, 362 236, 404 240" stroke-width="9"/>
+        <path d="M240 170 C 224 140, 200 112, 168 92" stroke-width="8"/>
+      </g>
+      <g transform="translate(232 148)"><ellipse rx="14" ry="11" transform="rotate(0) translate(0 -11)" fill="#f9a8d4" opacity="0.95"/><ellipse rx="14" ry="11" transform="rotate(72) translate(0 -11)" fill="#f9a8d4" opacity="0.95"/><ellipse rx="14" ry="11" transform="rotate(144) translate(0 -11)" fill="#f9a8d4" opacity="0.95"/><ellipse rx="14" ry="11" transform="rotate(216) translate(0 -11)" fill="#f9a8d4" opacity="0.95"/><ellipse rx="14" ry="11" transform="rotate(288) translate(0 -11)" fill="#f9a8d4" opacity="0.95"/><circle r="5" fill="#f472b6"/></g>
+    </svg>
+
+    <div class="hero-badge">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+      <span>День матери</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+    </div>
+
+    <h1>
+      Самое тёплое слово на свете — 
+      <span class="word-container">
+        <span class="animated-word" id="animWord">Мама</span>
+        <span class="invisible-word">Спасибо</span>
+      </span>
+    </h1>
+
+    <p>Этот сайт наш класс сделал в подарок всем мамам. Здесь — наши мамы, самые красивые, добрые и любимые.</p>
+
+    <a href="#gallery" class="hero-btn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="white" stroke="white" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+      Наши мамы
+    </a>
+  </header>
+
+  <section class="warm-words">
+    <div class="warm-box">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="2" style="margin: 0 auto;"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.8-.1 2.6-.4.4-.1.6-.5.6-.9v-1.8c0-.4-.2-.7-.5-.9-.3-.2-.7-.2-1-.1-.5.2-1.1.3-1.7.3-3.9 0-7-3.1-7-7s3.1-7 7-7 7 3.1 7 7c0 .6-.1 1.2-.3 1.7-.1.3-.1.7.1 1 .2.3.5.5.9.5h1.8c.4 0 .8-.2.9-.6.3-.8.4-1.7.4-2.6 0-5.5-4.5-10-10-10z"/><path d="M15 8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+      <h2 class="font-serif">Наши мамы</h2>
+      <p>Дорогие наши мамы! Спасибо вам за то, что вы есть. За тёплые руки, добрые слова и бессонные ночи. За то, что помогаете нам учиться, верите в нас и всегда ждёте домой. Мы знаем, что быть мамой — это самый трудный и самый важный труд на свете, и мы очень вами гордимся.</p>
+      <p>Пусть ваши лица всегда светятся счастьем, в доме будет тепло и уютно, а мы постараемся радовать вас каждый день. С Днём матери!</p>
+      <div class="signature">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+        <span>7Б с любовью для вас</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="gallery" class="gallery">
+    <h2 class="font-serif">Галерея наших мам</h2>
+    <p>Наведите мышку или коснитесь карточки, чтобы прочитать поздравление! ✨</p>
+    <div class="grid" id="mothersGrid"></div>
+  </section>
+
+  <footer>С Днём матери! Пусть каждая мама будет счастлива.</footer>
+
+  <script>
+    // СПИСОК МАМ ПО АЛФАВИТУ (Имя ребенка) + ВАРИНА
+    const mothers = [
+      { name: 'Мама Ани', photo: 'image copy.png', words: 'Пусть в вашей жизни будет много радости, улыбок и счастливых моментов.' },
+      { name: 'Мама Вики', photo: 'image copy 5.png', words: 'Желаем вам крепкого здоровья, душевного спокойствия и много солнечных дней.' },
+      { name: 'Мама Даны', photo: 'image copy 4.png', words: 'Спасибо за вашу мудрость, ласку и тепло, которыми вы наполняете наш дом.' },
+      { name: 'Мама Дарины', photo: 'darina-mom.jpg', words: 'Ваша энергия и любовь к жизни заряжают всех вокруг. Спасибо за вашу теплоту и поддержку!' },
+      { name: 'Мама Егора', photo: 'image copy 2.png', words: 'Спасибо за поддержку, добрые слова и большое сердце. С праздником!' },
+      { name: 'Мама Елисея', photo: 'elisey-mom.jpg', words: 'Спасибо за бессонные ночи, вкусные обеды и слова поддержки. Мы вас любим.' },
+      { name: 'Мама Ильи', photo: null, words: 'Пусть ваши глаза сияют от счастья, а в доме всегда звучит смех.' },
+      { name: 'Мама Льва', photo: null, words: 'Вы — настоящее сердце нашей семьи класса. Спасибо, что вы у нас есть.' },
+      { name: 'Мама Леры', photo: 'image.png', words: 'Вы — наше вдохновение и самая большая радость. Пусть каждый день будет наполнен счастьем!' },
+      { name: 'Мама Софии', photo: null, words: 'Ваши объятия лечат всё на свете. Пусть каждый день приносит вам радость.' },
+      { name: 'Мама Сони', photo: 'sonya-mom.jpg', words: 'Вы как эти белые цветы — нежная, чистая и прекрасная. Спасибо за ваше терпение и бесконечную любовь!' },
+      { name: 'Мама Саши', photo: 'sasha-mom.jpg', words: 'Спасибо за вашу силу духа, мудрость и умение решать любые проблемы. Вы наша опора!' },
+      { name: 'Мама Тимура', photo: null, words: 'Благодарим за терпение, мудрость и бесконечную любовь к вашим детям.' },
+      { name: 'Мама Вари', photo: 'vara-mom.jpg', words: 'Спасибо за вашу нежность, заботу и бесконечное терпение. Вы делаете мир ярче!' },
+      { name: 'Мама Анны', photo: null, words: 'Самая добрая улыбка и самые вкусные блины в классе. Спасибо за тепло и заботу.' },
+      { name: 'Мама Алисы', photo: null, words: 'Ваша доброта и нежность согревают всех вокруг. С праздником!' },
+      { name: 'Мама Евы', photo: null, words: 'С вами всегда светло и уютно. Оставайтесь такой же лучезарной.' },
+    ];
+
+    const grid = document.getElementById('mothersGrid');
+    const heartSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="#fecdd3" stroke="#fb7185" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`;
+    const cameraSvg = `<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>`;
+    const flipIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16l5 5-5 5"/></svg>`;
+
+    mothers.forEach((mother, index) => {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'card-wrapper';
+      wrapper.style.transitionDelay = `${index * 50}ms`;
+
+      // Лицевая часть (Фото)
+      const frontContent = mother.photo 
+        ? `<img src="${mother.photo}" alt="${mother.name}" loading="lazy" />`
+        : `<div class="placeholder-front">${cameraSvg}<span style="font-size:12px; margin-top:8px;">Здесь будет фото</span></div>`;
+
+      // Создание HTML структуры карточки
+      wrapper.innerHTML = `
+        <div class="flip-card">
+          <div class="flip-card-inner">
+            <!-- ЛИЦЕВАЯ СТОРОНА -->
+            <div class="flip-card-front">
+              <div class="front-img-container">
+                ${frontContent}
+                <div class="hint-icon">${flipIcon}</div>
+              </div>
+              <div class="front-name">${mother.name}</div>
+            </div>
+            
+            <!-- ОБРАТНАЯ СТОРОНА -->
+            <div class="flip-card-back">
+              <div class="back-heart">❤️</div>
+              <p class="back-quote">"${mother.words}"</p>
+              <div style="font-size: 0.8rem; color: #9f1239; margin-top: 1rem;">— Ваш ребёнок из 7Б</div>
+            </div>
+          </div>
+        </div>
+      `;
+      grid.appendChild(wrapper);
+    });
+
+    // Обработка кликов для мобильных устройств
+    document.querySelectorAll('.flip-card').forEach(card => {
+      card.addEventListener('click', function() {
+        this.classList.toggle('flipped');
+      });
+    });
+
+    // Плавное появление при скролле
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.card-wrapper').forEach(card => observer.observe(card));
+
+    // Сердечки при клике
+    document.addEventListener('click', (e) => {
+      if(e.target.closest('.flip-card')) return; 
+
+      for (let i = 0; i < 6; i++) {
+        const heart = document.createElement('div');
+        heart.innerHTML = '❤️';
+        heart.style.position = 'fixed';
+        heart.style.left = `${e.clientX}px`;
+        heart.style.top = `${e.clientY}px`;
+        heart.style.pointerEvents = 'none';
+        heart.style.zIndex = '9999';
+        heart.style.fontSize = `${12 + Math.random() * 12}px`;
+        heart.style.transition = 'all 1s ease-out';
+        heart.style.opacity = '1';
+        document.body.appendChild(heart);
+        const angle = Math.random() * Math.PI * 2;
+        const distance = 40 + Math.random() * 60;
+        requestAnimationFrame(() => {
+          heart.style.transform = `translate(${Math.cos(angle) * distance}px, ${Math.sin(angle) * distance - 50}px) scale(0)`;
+          heart.style.opacity = '0';
+        });
+        setTimeout(() => heart.remove(), 1000);
+      }
+    });
+
+    window.addEventListener('scroll', () => {
+      const btn = document.getElementById('scrollTopBtn');
+      if (window.scrollY > 500) btn.classList.add('show');
+      else btn.classList.remove('show');
+    });
+
+    const words = ['Мама', 'Спасибо', 'Люблю'];
+    let wordIndex = 0;
+    setInterval(() => {
+      wordIndex = (wordIndex + 1) % words.length;
+      const el = document.getElementById('animWord');
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(-14px)';
+      setTimeout(() => {
+        el.textContent = words[wordIndex];
+        el.style.transform = 'translateY(14px)';
+        requestAnimationFrame(() => {
+          el.style.opacity = '1';
+          el.style.transform = 'translateY(0)';
+        });
+      }, 350);
+    }, 2600);
+
+    const petalsContainer = document.getElementById('petals');
+    const colors = [['#fda4af', '#e11d48'], ['#f9a8d4', '#db2777'], ['#fb7185', '#be123c'], ['#f472b6', '#9f1239']];
+    const mouse = { x: -9999, y: -9999 };
+    window.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
+    window.addEventListener('mouseout', () => { mouse.x = -9999; mouse.y = -9999; });
+
+    const specs = Array.from({ length: 18 }, () => {
+      const c = colors[Math.floor(Math.random() * colors.length)];
+      return {
+        x: Math.random() * window.innerWidth, y: Math.random() * -window.innerHeight,
+        size: 14 + Math.random() * 16, rot: Math.random() * 360,
+        rotSpeed: (Math.random() * 60 + 30) * (Math.random() < 0.5 ? -1 : 1),
+        speed: 45 + Math.random() * 55, swayAmp: 20 + Math.random() * 40,
+        swayFreq: 0.4 + Math.random() * 0.7, phase: Math.random() * Math.PI * 2,
+        from: c[0], to: c[1]
+      };
+    });
+
+    const petalNodes = specs.map(p => {
+      const div = document.createElement('div');
+      div.className = 'rose-petal';
+      div.style.width = `${p.size}px`;
+      div.style.height = `${p.size * 1.25}px`;
+      div.style.background = `linear-gradient(135deg, ${p.from} 0%, ${p.to} 100%)`;
+      div.style.opacity = '0.75';
+      petalsContainer.appendChild(div);
+      return div;
+    });
+
+    let last = performance.now();
+    function tick(now) {
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      const t = now / 1000;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      specs.forEach((p, i) => {
+        const dx = p.x - mouse.x;
+        const dy = p.y - mouse.y;
+        const dist = Math.hypot(dx, dy);
+        const boost = dist < 160 ? 1 + 3.5 * (1 - dist / 160) : 1;
+        p.y += p.speed * boost * dt;
+        p.rot += p.rotSpeed * boost * dt;
+        if (p.y > h + 40) { p.y = -40; p.x = Math.random() * w; }
+        const sway = Math.sin(t * p.swayFreq + p.phase) * p.swayAmp;
+        const flutter = 0.7 + 0.3 * Math.sin(t * 2.2 + p.phase);
+        petalNodes[i].style.transform = `translate3d(${(p.x + sway).toFixed(1)}px, ${p.y.toFixed(1)}px, 0) rotate(${p.rot.toFixed(1)}deg) scaleY(${flutter.toFixed(3)})`;
+      });
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
